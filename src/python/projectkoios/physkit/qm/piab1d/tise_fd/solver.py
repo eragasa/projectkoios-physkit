@@ -112,7 +112,22 @@ class Piab1dTiseFdSolution(ResultsObject):
         return self.eigensystem.eigenvectors
 
     def closed_form_discrete_energies(self) -> VectorQuantity:
-        """Return the exact spectrum of the represented tridiagonal matrix."""
+        """Evaluate the ideal Dirichlet-stencil spectrum in the chosen energy units.
+
+        The binary64 values are a model reference for the uniform interior grid
+        with zero boundary values and zero potential, not a check of the attached
+        eigensystem's matrix or eigenpairs.
+
+        Notes
+        -----
+        The exact canonical-mode eigenvalue formula for the centered Dirichlet
+        stencil at nonzero grid spacing is proved by
+        ``map_dirichletHamiltonian_mulVec_canonicalMode_cosine``
+        (``PIAB1D-SPECTRUM-THM-016``, `Spectrum.lean lines 230–246`_).
+        The proof does not bound the floating-point evaluation in this method.
+
+        .. _Spectrum.lean lines 230–246: https://github.com/eragasa/projectkoios-formal/blob/e64189e15e2c2387b11350015b404b06cf20a669/ProjectKoios/QuantumMechanics/Piab1d/Spectrum.lean#L230-L246
+        """
         points = self.interior_points
         indices = np.arange(1, points + 1, dtype=np.float64)
         hbar = self.model.hbar_quantity
